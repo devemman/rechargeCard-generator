@@ -1,0 +1,350 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recharge</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.slim.min.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .form-group{
+            display: flex;
+            gap: 10px;
+            margin-left: 100px;
+        }
+        .form-group select{
+            width: 80px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid rgb(13,110,253);
+            padding-left: 10px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .cd{
+            display: flex;
+            justify-content: space-between;
+            margin-left: 100px;
+            margin-top: 50px;
+        }
+        .pin{
+            margin-top: -20px;
+        }
+        .cd input{
+            width: 200px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid rgb(13,110,253);
+            padding-left: 10px;
+            font-size: 13px;
+        }
+        .pin button{
+            background-color: rgb(13,110,253);
+            color: white;
+            border: none;
+            width: 100px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+         .pin button:hover{
+            background: #03e9f4;
+        color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 0 5px #03e9f4,
+        0 0 25px #03e9f4,
+        0 0 50px #03e9f4,
+        0 0 100px #03e9f4;
+        } 
+        .save{
+            margin-left: 100px;
+            margin-top: 50px;
+        }
+        #generateCode{
+           background-color: rgb(108,117,125);
+           border: none;
+           width: 150px;
+           height: 40px;
+           border-radius: 5px;
+           color: white;
+           cursor: pointer;
+        }
+        #generateCode:hover{
+            background: #03e9f4;
+        color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 0 5px #03e9f4,
+        0 0 25px #03e9f4,
+        0 0 50px #03e9f4,
+        0 0 100px #03e9f4;
+
+        }
+        #savecode{
+            background-color: rgb(25,135,84);
+            border: none;
+            width: 100px;
+            height: 40px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        #sn {
+        font-family: Arial, Helvetica, sans-serif;
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 20px;
+      }
+        #sn td,
+      #sn th {
+        padding: 8px;
+        border: 1px solid #ddd;     
+      }
+      #sn tr:nth-child(even) {
+        background-color: #f2f2f2;
+
+      }
+      #sn tr:hover {
+        background-color: #ddd;
+      }
+
+      #generate{
+        background-color: rgba(255, 77, 0, 0.874);
+        padding: 10px 15px;
+        color: white;
+        cursor: pointer;
+        border: none;
+        border-radius: 5px;
+      }
+    </style>
+   
+</head>
+<body>
+    <div>
+        <h1>
+            Recharge Card Generator
+        </h1>
+        <div class="form-group">
+        <select name="rechargeCard" id="rechargeCard">
+            <option value="MTN">MTN</option>
+            <option value="Airtel">Airtel</option>
+            <option value="Glo">Glo</option>
+            <option value="9mobile">    9mobile</option>     
+        </select>
+        <select name="amount" id="amount">
+            <option value="100">100</option>
+            <option value="200">200</option>
+            <option value="300">300</option>
+            <option value="400">400</option>
+            <option value="500">500</option>
+        </select>
+        </div>
+        <div class="cd">
+            <p>
+                Code:
+                <input readonly type="text" id="codeHtml" >
+            </p>
+            <div class="pin">
+                <p>Recharge Pin</p>
+                <input type="text" id="pin" placeholder="Kindly enter your recharge pin">
+                
+                 <button onclick="rechargePin()">Recharge
+                 </button>
+            </div>
+        </div>
+
+        <div class="save">
+            <button class="" id="generateCode" onclick="generateCode()"> Generate Code
+            </button>
+            <button id="savecode" onclick="saveCode()">Save Code
+
+            </button>
+        </div>
+    </div>
+    <table id="sn">
+        <tr>
+            <th>S/N</th>
+            <th>Network Operator</th>
+            <th>Amount</th>
+            <th>Pin</th>
+            <th>Code</th>
+            <th>Status</th>
+            <th>Date Created</th>
+            <th>Date Used</th>
+            
+        </tr>
+        <tbody id="show"></tbody>
+    </table>
+
+
+    <script>
+        let cardList =[]
+        function generateCode() {
+            let code = Math.floor(100000 + Math.random() * 9863482648276);
+            console.log(code, 'me')
+            codeHtml.value = code;
+            swal({
+                title: "Code Generated Successfully",
+                text: "You can now save your code ",
+                icon: "success",
+                button: "OK",
+            })
+            
+        }
+
+        let cardCode = {
+            MTN: "*555*",
+            Glo: "*121*",
+            Airtel: "*123*",
+            "9mobile": "*909*",
+        };
+
+        function saveCode() {
+            let card = {
+                network: rechargeCard.value,
+                amount: amount.value,
+                pin: codeHtml.value,
+                code: cardCode[rechargeCard.value] + codeHtml.value + "#",
+                status: 'unused',
+                dateCreated: new Date().toLocaleDateString(),
+                dateUsed: 'unused',
+                
+                
+            };
+            cardList.push(card);
+            console.log(cardList);
+            displayCard(),
+            swal({
+                title: "Code Saved",
+                text: "You can now recharge your card",
+                icon: "success",
+                button: "OK",
+            })
+            
+            
+        }
+
+        function handleDelete(index) {
+            cardList.splice(index, 1);
+            displayCard();
+            swal({
+                title: "Are you sure?",
+                text: "Once deleted, you will not be able to recover this code!",
+                icon: "warning",
+                buttons: true,
+                dangerMode: true,
+            })
+            .then((willDelete) => {
+                if (willDelete) {
+                    swal("Poof! Your code has been deleted!", {
+                        icon: "success",
+                    })
+            } else {
+                    swal("Your code is safe!");
+                }
+                
+            });
+            
+        }
+
+      
+
+        function displayCard() {
+            let table = document.getElementById('sn')
+            show.innerHTML = '';
+            cardList.forEach((ele, i) =>{
+                show.innerHTML += `
+                    <tr> 
+                        <th>${i + 1}</th>
+                        <th>${ele.network}</th>
+                        <th>${ele.amount}</th>
+                        <th>${ele.pin}</th>
+                        <th>${ele.code}</th>
+                        <th>${ele.status}</th>  
+                        <th>${ele.dateCreated}</th>
+                        <th>${ele.dateUsed}</th>
+                        <td>
+            <button id="generate" onclick="handleDelete(${i})">Delete</button>
+            </td>
+                        <tr/>
+                `
+
+            }
+
+            )
+        }
+        
+        function rechargePin() {
+           let pinInput = document.getElementById('pin').value;
+           let index = cardList.find(ele => ele.code === pinInput);
+
+           if(index && index.status === 'used'){
+                swal('Card has alredy been used', 'Recharge card has alredy been used ', 'error');
+   
+                return
+            }
+
+           if (index) {
+
+            console.log(index)
+          
+               let today = new Date().toLocaleDateString();
+            //    cardList[index].status = 'used';
+            //    cardList[index].dateUsed = today;
+            index.status = 'used'
+            index.dateUsed = today
+               displayCard(),
+               swal('Recharge Successfully ', 'Your Pin has been recharged successfully.', 'success');
+               document.getElementById('pin').value = '';
+           }
+           else{
+                swal('recharge is not found', 'please enter a valid pin', 'error');
+                document.getElementById('pin').value = '';
+           }
+           
+        }
+        
+       
+        
+        // function saveCode() {
+        //     let rechargeDetails = {
+        //         code: codeHtml.value,
+        //         // pin :pin.value,
+        //         amount : amount.value,
+        //          network : rechargeCard.value,
+        //         date : new Date().toLocaleString(),
+        //         status : 'unused'
+        //     }
+        //     arr.push(rechargeDetails)
+        //     console.log(arr)
+        //     displayUi()
+
+        // };
+
+        // function displayUi(){
+        //     let table = document.getElementById('sn')
+        //     table.innerHTML = '';
+        //     arr.forEach((ele, i) => {
+        //         table.innerHTML += `
+        //         <tr>
+                    
+        //             <td>${i + 1}</td>
+        //             <td>${ele.network}</td>
+        //             <td>${ele.amount}</td>
+        //             <td>${ele.pin}</td>     
+        //             <td>${ele.code}</td>
+        //             <td>${ele.status}</td>
+        //             <td>${ele.date}</td>
+        //             <td>${ele.dateUsed}</td>
+        //         </tr>
+        //         `
+        //     })
+        // }
+    </script>
+</body>
+</html>
